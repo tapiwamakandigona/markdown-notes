@@ -37,6 +37,7 @@ export default function App() {
       folder: 'Getting Started', updatedAt: Date.now(), createdAt: Date.now(), pinned: true
     }];
   });
+  const [editing, setEditing] = useState(false);
   const [activeId, setActiveId] = useState<string>(notes[0]?.id || '');
   const [search, setSearch] = useState('');
   const [showPreview, setShowPreview] = useState(true);
@@ -78,6 +79,7 @@ export default function App() {
     };
     setNotes(prev => [note, ...prev]);
     setActiveId(note.id);
+    setEditing(true);
   };
 
   const updateNote = (field: keyof Note, value: string | boolean) => {
@@ -99,11 +101,11 @@ export default function App() {
   const wordCount = activeNote ? activeNote.content.split(/\s+/).filter(Boolean).length : 0;
 
   return (
-    <div className="notes-app">
+    <div className={editing ? "notes-app editing" : "notes-app"}>
       <aside className="sidebar">
         <div className="sidebar-header">
           <h1>Notes</h1>
-          <button className="new-btn" onClick={createNote}>+</button>
+          <button aria-label="New note" className="new-btn" onClick={createNote}>+</button>
         </div>
         <input className="search" placeholder="Search notes..." value={search}
           onChange={e => setSearch(e.target.value)} />
@@ -121,7 +123,7 @@ export default function App() {
         <div className="note-list">
           {filteredNotes.map(n => (
             <div key={n.id} className={`note-item ${n.id === activeId ? 'active' : ''}`}
-              onClick={() => setActiveId(n.id)}>
+              onClick={() => { setActiveId(n.id); setEditing(true); }}>
               <div className="note-item-header">
                 {n.pinned && <span className="pin">📌</span>}
                 <span className="note-title">{n.title || 'Untitled'}</span>
@@ -133,6 +135,7 @@ export default function App() {
       </aside>
 
       <main className="editor-area">
+        <button className="back-to-list" onClick={() => setEditing(false)}>← Back to notes</button>
         {activeNote ? (
           <>
             <div className="editor-toolbar">
